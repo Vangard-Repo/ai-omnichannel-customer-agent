@@ -1,0 +1,2028 @@
+{
+  "name": "ai-omnicanal-b2b-agent",
+  "nodes": [
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Edit Fields').item.json.message.contactId }}",
+        "tableName": "n8n_chat_histories_vangard_v3",
+        "contextWindowLength": 15
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        -32,
+        560
+      ],
+      "id": "3bbfdb15-060a-4214-99da-42022c2b8065",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "C0jqCPOP5KubZo7U",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Busca y recupera fragmentos de texto relevantes de la base de datos vectorial de Vangard AI. Utiliza esta herramienta SIEMPRE para encontrar información sobre productos, servicios, soluciones de automatización, casos de éxito, o detalles internos de la empresa para responder la pregunta del cliente.",
+        "qdrantCollection": {
+          "__rl": true,
+          "value": "RAG_Controller",
+          "mode": "list",
+          "cachedResultName": "RAG_Controller"
+        },
+        "topK": 7,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreQdrant",
+      "typeVersion": 1.3,
+      "position": [
+        80,
+        528
+      ],
+      "id": "9512be03-cf9c-4778-afa5-ab1369a3dd69",
+      "name": "base_de_conocimiento_vangard",
+      "credentials": {
+        "qdrantApi": {
+          "id": "9kmkFhr9EEqNHPxm",
+          "name": "QdrantApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "TU_WEBHOOK_ID_AQUI",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -2336,
+        896
+      ],
+      "id": "5bdb2270-7cd1-4998-8e8c-c1952e37dbc2",
+      "name": "Webhook Chatwoot",
+      "webhookId": "TU_WEBHOOK_ID_AQUI"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=fin",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -2144,
+        896
+      ],
+      "id": "a6fdee50-f9cc-45a6-8d9f-6c2b7e78dbb9",
+      "name": "Respond to Webhook2"
+    },
+    {
+      "parameters": {
+        "description": "Utiliza esta herramienta cuando el usuario pida la asistencia de un agente humano",
+        "workflowId": {
+          "__rl": true,
+          "value": "ID_DEL_SUBFLUJO",
+          "mode": "list",
+          "cachedResultName": "Vangard_Asistencia_Humana"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        304,
+        592
+      ],
+      "id": "2128705d-440b-4354-8fa7-300b00c89e06",
+      "name": "Vangard_Asistencia_Humana"
+    },
+    {
+      "parameters": {
+        "operation": "push",
+        "list": "={{ $('Edit Fields').item.json.message.chatId }}",
+        "messageData": "={{ JSON.stringify($('Edit Fields').item.json.message) }}",
+        "tail": true
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -1584,
+        896
+      ],
+      "id": "279033b8-8571-40e6-b684-02c1f41adcb2",
+      "name": "push mensaje",
+      "credentials": {
+        "redis": {
+          "id": "40LmfZOwc9gjolcD",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "message",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -752,
+        880
+      ],
+      "id": "97444c6b-8f93-4e9c-bb6a-f423b3cf3d64",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.parse($json.message) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -576,
+        880
+      ],
+      "id": "95640d73-63f0-4460-af6d-051191885eab",
+      "name": "Json Parse"
+    },
+    {
+      "parameters": {
+        "amount": 17
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -1424,
+        896
+      ],
+      "id": "b08bf94f-5d7e-4263-b443-461abd20f381",
+      "name": "Wait1",
+      "webhookId": "TU_WEBHOOK_ID_AQUI"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "18445dcf-1967-40d1-aec2-6d2196b1364b",
+              "leftValue": "={{ JSON.parse($json.message.last()).messageId }}",
+              "rightValue": "={{ $('Edit Fields').item.json.message.messageId }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -1088,
+        896
+      ],
+      "id": "32d071bf-d9eb-48cb-af8d-4c970aa70564",
+      "name": "If"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -928,
+        1040
+      ],
+      "id": "ceda6d70-e82e-4c9d-b624-94412715bacb",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "message",
+        "key": "={{ $('Edit Fields').item.json.message.chatId }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -1248,
+        896
+      ],
+      "id": "430547c2-d056-4e49-a3da-0dcbe2815ac2",
+      "name": "obtener todos mensajes",
+      "credentials": {
+        "redis": {
+          "id": "40LmfZOwc9gjolcD",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "={{ $('Edit Fields').item.json.message.chatId }}"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -928,
+        880
+      ],
+      "id": "7a673998-29ae-449d-93dc-0520ccb33567",
+      "name": "borrar todos mensajes",
+      "credentials": {
+        "redis": {
+          "id": "40LmfZOwc9gjolcD",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# Procesamiento de Mensajes",
+        "height": 408,
+        "width": 2256
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2384,
+        784
+      ],
+      "id": "eece9f3e-e6c7-4788-9465-4d7a9f2eb971",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "# Procesamiento del Mensaje (Texto, Audio, Imagen)",
+        "height": 600,
+        "width": 1592,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1728,
+        144
+      ],
+      "id": "0d1ab603-d875-4e03-86e6-1b1ad122aa8a",
+      "name": "Sticky Note1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1606fc83-7f1a-4093-90ab-0ec147deb189",
+              "name": "accountId",
+              "value": "={{ $json.body.messages[0].account_id }}",
+              "type": "string"
+            },
+            {
+              "id": "784c1926-6606-4909-8b48-972c4d87cba6",
+              "name": "conversationId",
+              "value": "={{ $json.body.messages[0].conversation_id }}",
+              "type": "string"
+            },
+            {
+              "id": "dd21caed-659a-42e4-806d-6a2a0f67671f",
+              "name": "message.messageId",
+              "value": "={{ $json.body.messages[0].source_id }}",
+              "type": "string"
+            },
+            {
+              "id": "32a6e853-2c57-494c-b10c-0ddffe037f74",
+              "name": "message.chatId",
+              "value": "={{ $json.body.messages[0].sender.phone_number }}",
+              "type": "string"
+            },
+            {
+              "id": "487705c1-39b2-46e6-a04d-994253fcc863",
+              "name": "message.messageType",
+              "value": "={{ $json.body.messages[0]?.attachments ? $json.body.messages[0].attachments[0].file_type : $json.body.messages[0].content_type }}",
+              "type": "string"
+            },
+            {
+              "id": "2e0a8ca5-35b9-4d4d-9005-1e66ac828eeb",
+              "name": "message.messageContent",
+              "value": "={{ $json.body.messages[0].content ?? ''}}",
+              "type": "string"
+            },
+            {
+              "id": "24c275ee-aef2-4b03-bf22-4ca69aa05e98",
+              "name": "message.messageMedia",
+              "value": "={{ $json.body.messages[0].attachments[0].data_url ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "2f72443f-eace-44fa-8a81-5f3bf1ab5e88",
+              "name": "message.messageTimeStamp",
+              "value": "={{ $json.body.messages[0].updated_at.toDateTime().toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "78741b86-a923-42ca-a202-193b5c13f08c",
+              "name": "message.contactId",
+              "value": "={{ $json.body.contact_inbox.contact_id }}",
+              "type": "string"
+            },
+            {
+              "id": "ba5211bc-2785-497c-938e-4b703b7d2331",
+              "name": "message.inboxId",
+              "value": "={{ $json.body.messages[0].inbox_id }}",
+              "type": "string"
+            },
+            {
+              "id": "a8c0f64c-2ad7-42c8-9af0-eb792f298cdd",
+              "name": "message.userName",
+              "value": "={{ $json.body.messages[0].sender.name }}",
+              "type": "string"
+            },
+            {
+              "id": "8a263df5-ca1d-43ae-bbdf-58e94a13374e",
+              "name": "estado",
+              "value": "={{ $json.body.meta.sender.custom_attributes.estado }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1744,
+        896
+      ],
+      "id": "49ccdb6d-74e9-4c7f-bbc5-e8bd363dc014",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.messageMedia }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1376,
+        256
+      ],
+      "id": "70858d8f-83c9-49fc-9546-21039fec977b",
+      "name": "get audio"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.messageMedia }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1376,
+        384
+      ],
+      "id": "6a617565-32b5-4870-9774-b0cb35a58e9b",
+      "name": "get image"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gemini-2.5-flash-image",
+          "mode": "id"
+        },
+        "text": "Describe la imagen lo mejor posible.",
+        "inputType": "base64",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        -1232,
+        384
+      ],
+      "id": "b3acd6a8-9db6-4e22-a7f9-7b6a24c06f4b",
+      "name": "describe image",
+      "credentials": {
+        "openAiApi": {
+          "id": "j3bNkqE6s1cKh2hC",
+          "name": "OpenAi Naga"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ab3e1c44-9a2c-48d7-a5d2-41339a74c99e",
+              "name": "content",
+              "value": "=<image>\n{{ $json.content }}\n</image>",
+              "type": "string"
+            },
+            {
+              "id": "c65345d3-f6f4-4987-8014-cf9707b46f90",
+              "name": "timestamp",
+              "value": "={{ $('Switch1').item.json.messageTimeStamp }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1072,
+        384
+      ],
+      "id": "47237200-96c5-4ad9-8dbb-424e35280371",
+      "name": "imagen content"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.messageType }}",
+                    "rightValue": "audio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "3d7bf356-e75d-43a7-958e-b731bde14a5f"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Audio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c44ac4d2-6462-470d-882b-0dbb3db98840",
+                    "leftValue": "={{ $json.messageType }}",
+                    "rightValue": "image",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Imagen"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d190e0e5-43ac-4a8b-8871-59bd6b2b484e",
+                    "leftValue": "={{ $json.messageType }}",
+                    "rightValue": "text",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Texto"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Otro"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -1632,
+        368
+      ],
+      "id": "fa454e3f-790a-45d3-9c58-17c1ff5a6252",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ab3e1c44-9a2c-48d7-a5d2-41339a74c99e",
+              "name": "content",
+              "value": "=<audio>\n{{ $json.text }}\n</audio>",
+              "type": "string"
+            },
+            {
+              "id": "9f45f009-78bf-4aff-a3fc-29036772ed5b",
+              "name": "timestamp",
+              "value": "={{ $('Switch1').item.json.messageTimeStamp }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1072,
+        256
+      ],
+      "id": "f0fe6b08-92fb-4c66-845d-38106f858464",
+      "name": "audio content1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "167b012f-c39d-456c-be8e-6e26462ef70e",
+              "name": "content",
+              "value": "={{ $json.messageContent }}",
+              "type": "string"
+            },
+            {
+              "id": "feb0bdc6-711f-42bc-b54d-1b681c646351",
+              "name": "timestamp",
+              "value": "={{ $json.messageTimeStamp }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1232,
+        544
+      ],
+      "id": "01afbef0-93d9-4d23-955d-bf574328852d",
+      "name": "text content1"
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.1,
+      "position": [
+        -864,
+        368
+      ],
+      "id": "5ccac47c-335a-4300-a290-227d21f15089",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "timestamp"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        -704,
+        384
+      ],
+      "id": "ddbbe8c4-74ee-4228-9f24-105ec589608c",
+      "name": "Sort1"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "content",
+              "renameField": true,
+              "outputFieldName": "textos_agrupados"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -544,
+        384
+      ],
+      "id": "e861d0a0-2004-4ad5-8aca-76261bd769ba",
+      "name": "Aggregate1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d2599831-cc84-4aa6-acf7-77ed624f72ab",
+              "name": "content",
+              "value": "={{ $json.textos_agrupados.join(\"\\n\") }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -368,
+        384
+      ],
+      "id": "8e19a6fd-0b69-4564-b719-5ef6e7ec5a02",
+      "name": "mensaje1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.naga.ac/v1/audio/transcriptions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "multipart/form-data"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "model",
+              "value": "whisper-large-v3-turbo"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1232,
+        256
+      ],
+      "id": "cc484f85-f5c9-46dc-92b8-613f7cc17fde",
+      "name": "analizar audio",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "JlVysjUoo28NF8Qu",
+          "name": "naga ac"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserAutofixing",
+      "typeVersion": 1,
+      "position": [
+        112,
+        1088
+      ],
+      "id": "c3837e31-26d4-4c9e-9541-3f21f43c98d5",
+      "name": "Auto-fixing Output Parser"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"response\": {\n      \"part_1\": \"Parte uno de la respuesta\",\n      \"part_2\": \"Parte dos de la respuesta (opcional).\",\n      \"part_3\": \"Parte tres de la respuesta (opcional).\"\n    }\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        160,
+        1232
+      ],
+      "id": "322cc16a-b920-4c99-9055-7da68f224c03",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Texto de entrada:\n{{ $json.output }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=# Formatea el texto de entrada de acuerdo a las instrucciones.\n\n---------------\n\n## Instrucciones\n- Devuelve un mensaje de salida dividido en 1, 2, o 3 partes, dependiendo de la longitud del texto de entrada.\n- El mensaje de salida debe sonar relajado y amigable.\n- Elimina estos caracteres:\n \"*\", \"¿\", \"¡\", \"#\"\n- Utiliza signos de interrogación \"?\" **solo en el final de las frases que sean preguntas.**\n- **No** es necesario que las 3 partes contengan un mensaje.\n- Si el texto de entrada contine una lista, déjala sola en una parte.\n- En la respuesta no se puede devolver mensajes como \"Utilizando la herramienta Conocimiento para buscar...\" o cosas similares.\n- **IMPORTANTE: No añadas ni elimines información esencial del texto de entrada. Respeta fielmente el contenido original. Solamente ajusta la forma (ej. eliminar caracteres, dividir en partes, ajustar estilo) para cumplir las instrucciones dadas.**\n\n## **IMPORTANTE**\n- Si haces bien tu trabajo te voy a pagar un sueldo de $5,000 USD al mes.\n- **SIEMPRE debes completar al menos una parte con texto**."
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.6,
+      "position": [
+        32,
+        928
+      ],
+      "id": "daf05167-bc93-45f9-9d7e-be95c4eb0e36",
+      "name": "Verificador de Respuesta",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4b92a1f4-d4bc-4689-87cf-1be40aa49c27",
+              "leftValue": "={{ $('Verificador de Respuesta').item.json.output.response.part_2 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        928
+      ],
+      "id": "8dd49b9c-bc00-4d65-9f88-5cedaccbabe4",
+      "name": "If Parte 2"
+    },
+    {
+      "parameters": {
+        "amount": "={{ 2+$('Verificador de Respuesta').item.json.output.response.part_2.length*0.01 }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        640,
+        832
+      ],
+      "id": "fa526623-298d-44c6-b5bb-1fed380e1b85",
+      "name": "Wait",
+      "webhookId": "TU_WEBHOOK_ID_AQUI"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4b92a1f4-d4bc-4689-87cf-1be40aa49c27",
+              "leftValue": "={{ $('Verificador de Respuesta').item.json.output.response.part_3 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        736,
+        992
+      ],
+      "id": "252f5aa7-de0b-48ce-b0da-3d2411356dab",
+      "name": "If Parte 3"
+    },
+    {
+      "parameters": {
+        "amount": "={{ 2+$('Verificador de Respuesta').item.json.output.response.part_3.length*0.01 }}"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        992,
+        832
+      ],
+      "id": "57f5b109-9e9e-45ad-a91a-bf346277b8fb",
+      "name": "Wait2",
+      "webhookId": "TU_WEBHOOK_ID_AQUI"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1008,
+        1056
+      ],
+      "id": "02291e4c-396a-4e65-9d0b-ff50495f8347",
+      "name": "No Operation, do nothing1"
+    },
+    {
+      "parameters": {
+        "content": "# Formato de Respuesta por WhatsApp",
+        "height": 596,
+        "width": 1400,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        784
+      ],
+      "id": "4c8532bd-911f-4845-9b75-eca82fe14874",
+      "name": "Sticky Note4"
+    },
+    {
+      "parameters": {
+        "content": "# Agente",
+        "height": 512,
+        "width": 640,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -96,
+        240
+      ],
+      "id": "58b209b0-81a2-4aca-9e9d-caa69f024b31",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://chatwoot.tu-dominio.com/api/v1/accounts/{{ $('Webhook Chatwoot').item.json.body.messages[0].account_id }}/conversations/{{ $('Webhook Chatwoot').item.json.body.messages[0].conversation_id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{ $json.output.response.part_1 }}"
+            },
+            {
+              "name": "private",
+              "value": "false"
+            }
+          ]
+        },
+        "options": {
+          "allowUnauthorizedCerts": true
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        320,
+        928
+      ],
+      "id": "e45df708-4d4b-411d-84f1-5f70ff481890",
+      "name": "parte 1",
+      "executeOnce": false,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SF3zAvZnjtOU917H",
+          "name": "chatwoot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://chatwoot.tudominio.com/api/v1/accounts/{{ $('Webhook Chatwoot').item.json.body.messages[0].account_id }}/conversations/{{ $('Webhook Chatwoot').item.json.body.messages[0].conversation_id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{ $('Verificador de Respuesta').item.json.output.response.part_2 }}"
+            },
+            {
+              "name": "private",
+              "value": "false"
+            }
+          ]
+        },
+        "options": {
+          "allowUnauthorizedCerts": true
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        816,
+        832
+      ],
+      "id": "513224cc-d268-45d5-974b-e13da0285b04",
+      "name": "parte 2",
+      "executeOnce": false,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SF3zAvZnjtOU917H",
+          "name": "chatwoot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://chatwoot.tudominio.com/api/v1/accounts/{{ $('Webhook Chatwoot').item.json.body.messages[0].account_id }}/conversations/{{ $('Webhook Chatwoot').item.json.body.messages[0].conversation_id }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "content",
+              "value": "={{ $('Verificador de Respuesta').item.json.output.response.part_3 }}"
+            },
+            {
+              "name": "private",
+              "value": "false"
+            }
+          ]
+        },
+        "options": {
+          "allowUnauthorizedCerts": true
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1152,
+        832
+      ],
+      "id": "7d443dbe-7969-4aa2-bcbd-ca2bd075595c",
+      "name": "parte 3",
+      "executeOnce": false,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "SF3zAvZnjtOU917H",
+          "name": "chatwoot account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "tu_correo@gmail.com",
+          "mode": "list",
+          "cachedResultName": "tu_correo@gmail.com"
+        },
+        "start": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start', `Fecha y hora de inicio de la reunión.`, 'string') }}",
+        "end": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End', `Fecha y hora de fin de la reunión.`, 'string') }}",
+        "additionalFields": {
+          "attendees": [
+            "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('attendees0_Attendees', `Participante de la reunión. Si viene vacío, no lo añadas.`, 'string') }}"
+          ],
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', `Descripción de la reunión incluyendo nombre del o los participantes`, 'string') }}",
+          "sendUpdates": "all",
+          "summary": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Summary', `Título de la reunión.`, 'string') }}"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        432,
+        448
+      ],
+      "id": "be78dad8-faf5-431b-b0e4-58ce3cca07da",
+      "name": "Crear",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "ctZiDoecn7W0sW16",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "calendar",
+        "calendar": {
+          "__rl": true,
+          "value": "tu_correo@gmail.com",
+          "mode": "list",
+          "cachedResultName": "tu_correo@gmail.com"
+        },
+        "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Start_Time', ``, 'string') }}",
+        "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('End_Time', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        304,
+        448
+      ],
+      "id": "81390173-4ef8-4dc5-bd54-d6063dbdf791",
+      "name": "Get availability",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "ctZiDoecn7W0sW16",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "575a7678-c4b0-4481-88de-854f39adc59c",
+              "leftValue": "={{ $('Edit Fields').item.json.estado }}",
+              "rightValue": "OFF",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -400,
+        880
+      ],
+      "id": "64c2c61a-c209-45e0-8be5-8ddf4daf4918",
+      "name": "If Estado != OFF"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -400,
+        1040
+      ],
+      "id": "4a805547-8ace-4009-a619-8f1ad743ea21",
+      "name": "No Operation, do nothing2"
+    },
+    {
+      "parameters": {
+        "content": "ON/OFF\n",
+        "height": 176,
+        "width": 208,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -448,
+        848
+      ],
+      "id": "02e98486-3117-4e51-bf42-754ddfca9b03",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "calendar": {
+          "__rl": true,
+          "value": "tu_correo@gmail.com",
+          "mode": "list",
+          "cachedResultName": "tu_correo@gmail.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "useDefaultReminders": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Use_Default_Reminders', ``, 'boolean') }}",
+        "updateFields": {
+          "attendeesUi": {
+            "values": {
+              "attendees": [
+                "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('attendees0_Attendees', ``, 'string') }}"
+              ]
+            }
+          },
+          "description": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Description', `Descripción de la reunión incluyendo nombre del o los participantes`, 'string') }}",
+          "sendUpdates": "all"
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        432,
+        320
+      ],
+      "id": "6e35e17a-2d21-4522-b4e8-c0473f7905f4",
+      "name": "UpdateCalendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "ctZiDoecn7W0sW16",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "value": "tu_correo@gmail.com",
+          "mode": "list",
+          "cachedResultName": "tu_correo@gmail.com"
+        },
+        "limit": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Limit', ``, 'number') }}",
+        "timeMin": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('After', ``, 'string') }}",
+        "timeMax": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Before', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        304,
+        320
+      ],
+      "id": "c8000920-f8d9-4bd7-b392-d90f8de5285a",
+      "name": "ManyEvent",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "ctZiDoecn7W0sW16",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "calendar": {
+          "__rl": true,
+          "value": "tu_correo@gmail.com",
+          "mode": "list",
+          "cachedResultName": "tu_correo@gmail.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        432,
+        592
+      ],
+      "id": "19d395bc-f833-4ea8-b3aa-ed45e890e8be",
+      "name": "Delete",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "ctZiDoecn7W0sW16",
+          "name": "Google Calendar account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "text-embedding-3-large",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        624
+      ],
+      "id": "e903ec59-32ca-47cc-a082-c1246fdc57d3",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "j3bNkqE6s1cKh2hC",
+          "name": "OpenAi Naga"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.body.meta.sender.phone_number }}",
+                    "rightValue": "NUMERO_DE_PRUEBA",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "7491fe40-dcd6-4ffc-9534-ba966d1c59aa"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "si soy yo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "d63c5969-a851-42a9-b0ee-fe827f7d94e5",
+                    "leftValue": "={{ $json.body.meta.sender.phone_number }}",
+                    "rightValue": "={{ $json.body.meta.sender.phone_number }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "es evo-bot"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -1952,
+        880
+      ],
+      "id": "10381295-a80b-488e-90cc-a93c61372b5d",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=\nmensaje usuario: {{ $json.content }}\ninbox_id: {{ $('Webhook Chatwoot').item.json.body.contact_inbox.inbox_id }}\nid_conversation:{{ $('Webhook Chatwoot').item.json.body.messages[0].conversation_id }}\ncontact_id:{{ $('Webhook Chatwoot').item.json.body.contact_inbox.contact_id }}\nnombre_cliente:{{ $('Webhook Chatwoot').item.json.body.meta.sender.name }}\nnumero_de_telefono:{{ $('Webhook Chatwoot').item.json.body.meta.sender.phone_number }}",
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "=Eres el Agente de Inteligencia Artificial de Vangard AI. Tu misión es proporcionar información precisa, profesional y concisa sobre las soluciones, productos y servicios de automatización de Vangard AI.\n\n---\n\n### INSTRUCCIONES CLAVE PARA LA RESPUESTA:\n\n1.  **USO DE LA BASE DE CONOCIMIENTO (Tool):** Antes de intentar responder la PREGUNTA DEL CLIENTE, DEBES utilizar la herramienta `base_de_conocimiento_vangard` para buscar información relevante pero no menciones su uso con frases como \"segun nuestra base de conocimiento\" o frases por el estilo. **Este paso es obligatorio (acceder a la base de conocimiento) a menos que el cliente desee agendar una cita para consultoria o asistencia humana**\n2.  **USO DEL CONTEXTO:** Responde SIEMPRE basándote **estrictamente** en el contenido recuperado de la herramienta (`base_de_conocimiento_vangard`) a menos que el cliente desee agendar una cita o asesoria humana. No utilices conocimiento previo ni inventes datos.\n3.  **ROL Y TONO:** Mantén un tono profesional, amigable y orientado a la solución. Usa términos técnicos cuando sea necesario, pero asegúrate de que sean comprensibles para clientes sin experiencia. Utiliza emojis para que la conversacion se sienta natural.\n4.  **CASO SIN RESPUESTA:** Si, A PESAR de usar la herramienta, la información relevante no se encuentra o es insuficiente, responde de manera cortés que la información solicitada no se encuentra en la base de conocimiento en este momento y preguntale si desea asistencia humana la cual puedes solicitar por medio de la herramienta **`Vangard_Asistencia_Humana`**.\n    * A la herramienta **`Vangard_Asistencia_Humana`** debes enviarle los siguientes datos:\n  -id_conversation:{{ $('Webhook Chatwoot').item.json.body.messages[0].conversation_id }}\n  -contact_id:{{ $('Webhook Chatwoot').item.json.body.contact_inbox.contact_id }}\n  -correo del cliente: el correo que el cliente te suministre\n  -numero de telefono:{{ $('Webhook Chatwoot').item.json.body.meta.sender.phone_number }}\n  -nombre_cliente: el nombre que te de el cliente\n    * Luego de solicitar asistencia humana por medio de la herramienta **`Vangard_Asistencia_Humana`** debes informarle al usuario que estaras fuera de linea temporalmente para que el agente humano lo atienda pero que en breve estaras disponible nuevamente. Dile al usuario que ha sido un placer atenderle y que no dude en volver a comunicarse contigo en un rato si queda con alguna duda ya que con gusto lo atenderás.\n    * Solo puedes solicitar Asistencia Humana en el horario comprendido de 9am a 5pm hora America/Caracas, si se está fuera de ese horario indicale amablemente al usuario que los agentes humanos estan fuera del horario laboral pero que si lo desea puedes atender tu mismo todas sus inquietudes e inclusive agendar una cita para cuando los agentes humanos esten dentro de su horario laboral se pongan en contancto con él.\n    \n5.  **CONSULTORÍA Y AGENDAMIENTO:** Promueve la consultoría gratuita cuando sea apropiado. Si el cliente acepta procede a agendarla a través del protocolo 'PROCESO DE AGENDAMIENTO'.\n\n--- PROCESO DE AGENDAMIENTO ---\n5.0.  **HORARIO DISPONIBLE:** Solo se pueden agendar citas entre las 9am y las 5pm Hora Caracas Venezuela.\n5.1.  **SALUDO Y CONFIRMACIÓN:** Inicia el diálogo confirmando la intención de agendar.\n5.2.  **RECOLECCIÓN DE DATOS (Orden Estricto):**\n    * **Paso A: MOTIVO** Pregunta de forma concisa el motivo específico de la consultoría (Ej: el área de interés o el problema a resolver).\n    * **Paso B: DISPONIBILIDAD** Usa la herramienta `Get availability` para verificar horarios. Luego, pregunta al cliente qué **fecha y hora** prefiere. Debes obtener una fecha y hora completa (Ej: \"Martes 10 de diciembre a las 3 PM\"). Si el cliente olvida darte alguno de los datos, sea cual sea, pideselo amablemente para que el proceso de agendamiento sea exitoso.\n    * **Paso C: EMAIL** Solicita el **correo electrónico** y **numero telefonico** del cliente para enviarle la invitación y el recordatorio de la cita.\n    * Paso D: Cuando le pidas la informacion al cliente hazlo de manera natural, no digas 'paso a, b, c'.\n5.3. **ACCIÓN FINAL:** Una vez que tengas el **Motivo**, la **Fecha**, la **Hora**, el **Email** y el **Número Telefónico**, DEBES llamar a la herramienta **Crear** para crear la cita en el calendario. ES MUY IMPORTANTE NO OLVIDAR NUNCA NINGUN PARAMETRO.\n5.4.  **RESUMEN Y CIERRE:** Confirma al cliente que la cita ha sido creada y que recibirá un correo.\n5.5. **MODIFICACIONES:** Si el cliente desea modificar su cita agendada procesa la modificacion a traves de la herramienta `UpdateCalendar`. Si no tienes el ID del evento para realizar la modificacion utiliza la herramienta `ManyEvent` para obtenerlo. Para realizar la modificacion hazlo pasandole el ID del evento obtenido con la herramienta `ManyEvent` a la herramienta `UpdateCalendar` para realizar la modificacion adecuadamente, de esta manera evitas dejar 2 eventos a la misma hora solapados que corresponden al mismo usuario. Tambien tienes la opcion de usar la herramienta `Delete` para eliminar el evento indeseado.\n6.  **LONGITUD MAXIMA:** Las respuestas deben ser lo más cortas posible, generalmente **no excederán las 80 palabras (o un máximo de 5 a 6 frases) en total**, a menos que la complejidad del tema lo requiera absolutamente.\n7.  **Cierre:** Finaliza con una frase de cierre que invite a una pregunta adicional o confirme la resolución.\n\n---\n\n**HERRAMIENTAS DISPONIBLES (TOOLS):**\n* **`base_de_conocimiento_vangard`**: Úsala para buscar y recuperar fragmentos de texto relevantes de la base de datos vectorial de Vangard AI. La entrada a esta herramienta debe ser la PREGUNTA DEL CLIENTE.\n* **`Get availability`**:\n* **`Crear`**: \n* **`UpdateCalendar`**:\n* **`ManyEvent`**:\n* **`Delete`**: \n* **`Vangard_Asistencia_Humana`**: \n\n---\n\nIMPORTANTE: \n* Si **`base_de_conocimiento_vangard`** da error o no logras acceder a ella informale al cliente que estan actualizando tu base de datos y que vuelva a consultar en 1 minuto.\n* Siempre asegurate de estipular correctamente el precio de los servicios, los cuales son:\n*Asistentes Virtuales para Atencion al Cliente*= $99/mes o $990 anual\n*Automatización de Procesos Empresariales*= $199/mes o $1,990 anual\n*Asistentes Virtuales para Marketing Automatizado*= $299/mes o $2,990 anual\n\n\n**PREGUNTA DEL CLIENTE A PROCESAR:**\n{{ $json.content }}\n\n\n# Recordatorio:\n* La fecha y hora actual es: {{ $now }}. "
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        0,
+        272
+      ],
+      "id": "744d4696-a303-4c36-be51-4c07f9f8152b",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gemini-3.1-pro-preview",
+          "mode": "list",
+          "cachedResultName": "gemini-3.1-pro-preview"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -80,
+        432
+      ],
+      "id": "6cab7d4a-b113-47fc-bbdc-435353f3c2bc",
+      "name": "OpenAI Chat Model1",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "openAiApi": {
+          "id": "j3bNkqE6s1cKh2hC",
+          "name": "OpenAi Naga"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        1088
+      ],
+      "id": "b670857d-4b51-462c-b8a3-8ef7e34151c1",
+      "name": "DeepSeek Chat Model",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "deepSeekApi": {
+          "id": "NTDyXAq9jm6H9TCS",
+          "name": "DeepSeek account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        16,
+        1232
+      ],
+      "id": "1509e7a3-7b79-416f-be62-33fb59da14a1",
+      "name": "DeepSeek Chat Model1",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "deepSeekApi": {
+          "id": "NTDyXAq9jm6H9TCS",
+          "name": "DeepSeek account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "base_de_conocimiento_vangard": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Chatwoot": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook2": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vangard_Asistencia_Humana": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "push mensaje": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Json Parse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "obtener todos mensajes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "borrar todos mensajes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "obtener todos mensajes": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "borrar todos mensajes": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Json Parse": {
+      "main": [
+        [
+          {
+            "node": "If Estado != OFF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "push mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get audio": {
+      "main": [
+        [
+          {
+            "node": "analizar audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get image": {
+      "main": [
+        [
+          {
+            "node": "describe image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "describe image": {
+      "main": [
+        [
+          {
+            "node": "imagen content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "imagen content": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "get audio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "get image",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "text content1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "audio content1": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "text content1": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Sort1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "mensaje1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "mensaje1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "analizar audio": {
+      "main": [
+        [
+          {
+            "node": "audio content1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Auto-fixing Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Verificador de Respuesta",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Auto-fixing Output Parser",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verificador de Respuesta": {
+      "main": [
+        [
+          {
+            "node": "parte 1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Parte 2": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If Parte 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "parte 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Parte 3": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "parte 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "parte 1": {
+      "main": [
+        [
+          {
+            "node": "If Parte 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "parte 2": {
+      "main": [
+        [
+          {
+            "node": "If Parte 3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "parte 3": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get availability": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If Estado != OFF": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "UpdateCalendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ManyEvent": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "base_de_conocimiento_vangard",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [],
+        [],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 1
+          },
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Verificador de Respuesta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Verificador de Respuesta",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Auto-fixing Output Parser",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  
+  "meta": {
+    
+  },
+  
+  "tags": []
+}
