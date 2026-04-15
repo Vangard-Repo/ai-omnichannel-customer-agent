@@ -5,7 +5,7 @@
 
 🚀 Sobre este Proyecto
 Este repositorio contiene la arquitectura de un Asistente Virtual B2B de Nivel Corporativo, diseñado actualmente para operar en entornos de alta exigencia.
-No es un simple bot de respuestas automáticas; es un recepcionista inteligente capaz de agendar citas, consultar bases de datos complejas, entender audios/imágenes, y lo más importante: sabe cuándo guardar silencio y transferir la conversación a un agente humano.
+No es un simple bot de respuestas automáticas; es un recepcionista inteligente capaz de agendar citas, consultar bases de datos complejas, entender notas de voz e imágenes, y lo más importante: sabe cuándo guardar silencio y transferir la conversación a un agente humano.
 
 💬 ¿Quieres probar este bot en vivo? Entra a mi web y escríbeme en el chat: vangard-ai.com
 
